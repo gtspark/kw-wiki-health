@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable
@@ -92,3 +93,31 @@ def write_reports(
         selected = sorted((page for page in records if include(page)), key=sort_key)
         counts[filename] = _write(output_dir / filename, selected)
     return counts
+
+
+def write_metadata(
+    output_dir: Path,
+    *,
+    generated_at: datetime,
+    api_url: str,
+    stale_days: int,
+    page_count: int,
+    tool_version: str,
+) -> Path:
+    metadata = {
+        "generated_at": generated_at.astimezone(timezone.utc)
+        .replace(microsecond=0)
+        .isoformat()
+        .replace("+00:00", "Z"),
+        "api": api_url,
+        "namespace": 0,
+        "redirects_included": False,
+        "stale_days": stale_days,
+        "page_count": page_count,
+        "tool_version": tool_version,
+    }
+    path = output_dir / "metadata.json"
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(metadata, handle, indent=2)
+        handle.write("\n")
+    return path

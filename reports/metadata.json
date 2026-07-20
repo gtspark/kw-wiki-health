@@ -1,0 +1,9 @@
+{
+  "generated_at": "2026-07-20T06:29:35Z",
+  "api": "https://kw.wikipedia.org/w/api.php",
+  "namespace": 0,
+  "redirects_included": false,
+  "stale_days": 730,
+  "page_count": 7288,
+  "tool_version": "0.1.0"
+}

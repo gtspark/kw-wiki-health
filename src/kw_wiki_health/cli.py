@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 from pathlib import Path
 
+from . import __version__
 from .api import API_URL, BATCH_SIZE, MediaWikiClient
-from .reports import write_reports
+from .reports import write_metadata, write_reports
 
 
 def _positive_int(value: str) -> int:
@@ -40,7 +42,22 @@ def main(argv: list[str] | None = None) -> int:
     if page_ids:
         print()
 
-    counts = write_reports(records, args.output, stale_days=args.stale_days)
+    generated_at = datetime.now(timezone.utc).replace(microsecond=0)
+    counts = write_reports(
+        records,
+        args.output,
+        stale_days=args.stale_days,
+        now=generated_at,
+    )
+    metadata_path = write_metadata(
+        args.output,
+        generated_at=generated_at,
+        api_url=args.api_url,
+        stale_days=args.stale_days,
+        page_count=len(records),
+        tool_version=__version__,
+    )
     for filename, count in counts.items():
         print(f"{args.output / filename}: {count} rows")
+    print(metadata_path)
     return 0

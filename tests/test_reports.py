@@ -1,8 +1,9 @@
 import csv
+import json
 from datetime import datetime, timezone
 
 from kw_wiki_health.api import PageRecord
-from kw_wiki_health.reports import FIELDS, write_reports
+from kw_wiki_health.reports import FIELDS, write_metadata, write_reports
 
 
 def page(
@@ -72,3 +73,26 @@ def test_write_reports_filters_scores_and_sorts(tmp_path):
     ]
     assert read_csv(tmp_path / "stale-pages.csv")[0]["title"] == "B"
     assert tuple(smallest[0]) == FIELDS
+
+
+def test_write_metadata_records_snapshot_settings(tmp_path):
+    generated_at = datetime(2026, 7, 20, 6, 29, 35, tzinfo=timezone.utc)
+
+    path = write_metadata(
+        tmp_path,
+        generated_at=generated_at,
+        api_url="https://kw.wikipedia.org/w/api.php",
+        stale_days=730,
+        page_count=7288,
+        tool_version="0.1.0",
+    )
+
+    assert json.loads(path.read_text(encoding="utf-8")) == {
+        "generated_at": "2026-07-20T06:29:35Z",
+        "api": "https://kw.wikipedia.org/w/api.php",
+        "namespace": 0,
+        "redirects_included": False,
+        "stale_days": 730,
+        "page_count": 7288,
+        "tool_version": "0.1.0",
+    }

@@ -49,6 +49,7 @@ The command creates:
 - `pages-without-wikidata.csv`: pages without a Wikidata item
 - `pages-without-images.csv`: pages with no images
 - `stale-pages.csv`: pages older than the stale threshold
+- `metadata.json`: snapshot time, API, crawl settings, page count, and tool version
 
 `pages-without-sources.csv` uses external links as a deliberately simple
 signal. A page with no external links is not necessarily unsourced, and a page
